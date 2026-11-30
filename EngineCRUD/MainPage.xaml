@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:EngineCRUD.ViewModels"
+             xmlns:converters="clr-namespace:EngineCRUD.Converters"
+             x:Class="EngineCRUD.MainPage"
+             x:Name="RootPage"
+             Title="Двигатели">
+
+    <ContentPage.BindingContext>
+        <viewmodels:MainViewModel />
+    </ContentPage.BindingContext>
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:EditAddConverter x:Key="EditAddConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <VerticalStackLayout Spacing="15" Padding="20">
+        <!-- Поля ввода / редактирования -->
+        <Entry Placeholder="Название двигателя" Text="{Binding CurrentEngine.Name}" />
+        <Entry Placeholder="Мощность (л.с.)" Text="{Binding CurrentEngine.Power}" Keyboard="Numeric" />
+        <Entry Placeholder="Стоимость (руб)" Text="{Binding CurrentEngine.Cost}" Keyboard="Numeric" />
+
+        <Button Text="{Binding IsEditing, Converter={StaticResource EditAddConverter}}"
+                Command="{Binding SaveEngineCommand}" />
+
+        <!-- Список двигателей -->
+        <ListView ItemsSource="{Binding Engines}" HeightRequest="400">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <ViewCell>
+                        <HorizontalStackLayout Spacing="10" Padding="10">
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding Power, StringFormat='{0} л.с.'}" />
+                                <Label Text="{Binding Cost, StringFormat='{0:C}'}" />
+                            </VerticalStackLayout>
+                            <Button Text="Изменить" 
+                        Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.EditEngineCommand}"
+                        CommandParameter="{Binding .}" 
+                        WidthRequest="80" Padding="0" />
+                            <Button Text="Удалить" 
+                        Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.DeleteEngineCommand}"
+                        CommandParameter="{Binding .}" 
+                        WidthRequest="80" Padding="0" />
+                        </HorizontalStackLayout>
+                    </ViewCell>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </VerticalStackLayout>
+</ContentPage>
